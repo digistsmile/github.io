@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>도메인 포트폴리오 — 표지</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Space+Mono:wght@400;700&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --deep: #030f18;
+      --teal: #00c9b8;
+      --foam: #e0f7f5;
+      --gold: #f5c842;
+      --ai-glow: #7ec8ff;
+      --robot-glow: #d4a0ff;
+      --robot-dark: #9b2fd4;
+      --text: #e8f4f0;
+      --muted: #6a9ea0;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body {
+      background: var(--deep);
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      position: relative;
+    }
+ 
+    canvas#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+ 
+    .grid-lines {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,201,184,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,201,184,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .vignette {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      background: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 40%, #030f18 100%);
+    }
+    .scanline {
+      position: fixed; inset: 0; z-index: 3; pointer-events: none;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0,0,0,0.07) 3px, rgba(0,0,0,0.07) 4px);
+    }
+ 
+    /* corner decorations */
+    .corner { position: fixed; width: 80px; height: 80px; z-index: 5; pointer-events: none; }
+    .corner::before, .corner::after { content: ''; position: absolute; background: var(--teal); opacity: 0.35; }
+    .corner::before { width: 2px; height: 40px; top: 0; left: 0; }
+    .corner::after  { width: 40px; height: 2px; top: 0; left: 0; }
+    .corner-tl { top: 24px; left: 24px; }
+    .corner-tr { top: 24px; right: 24px; transform: scaleX(-1); }
+    .corner-bl { bottom: 24px; left: 24px; transform: scaleY(-1); }
+    .corner-br { bottom: 24px; right: 24px; transform: scale(-1); }
+ 
+    /* main layout */
+    .cover {
+      position: relative; z-index: 10;
+      width: min(820px, 92vw);
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 60px 40px 52px;
+    }
+ 
+    .top-bar {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 44px;
+      opacity: 0; animation: fadeUp 0.7s 0.1s ease forwards; width: 100%;
+    }
+    .bar-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--teal), transparent); }
+    .bar-label { font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 4px; color: var(--teal); text-transform: uppercase; white-space: nowrap; }
+ 
+    /* orbit */
+    .orbit-wrap {
+      position: relative; width: 160px; height: 160px; margin-bottom: 40px;
+      opacity: 0; animation: fadeUp 0.7s 0.25s ease forwards;
+    }
+    .orbit-core {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 62px; height: 62px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,201,184,0.28), rgba(0,201,184,0.06));
+      border: 1.5px solid rgba(0,201,184,0.45);
+      display: flex; align-items: center; justify-content: center; font-size: 1.7rem;
+      box-shadow: 0 0 32px rgba(0,201,184,0.22), inset 0 0 18px rgba(0,201,184,0.1);
+    }
+    .orbit-ring {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      border-radius: 50%; border: 1px dashed rgba(0,201,184,0.2);
+    }
+    .or1 { width: 104px; height: 104px; animation: spin 10s linear infinite; }
+    .or2 { width: 152px; height: 152px; animation: spin 18s linear infinite reverse; }
+    .orbit-dot {
+      position: absolute; width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
+    }
+    .od1 { top:-14px; left:50%; transform:translateX(-50%); background:rgba(0,201,184,0.15); border:1px solid rgba(0,201,184,0.4); }
+    .od2 { bottom:-14px; left:50%; transform:translateX(-50%); background:rgba(155,47,212,0.15); border:1px solid rgba(212,160,255,0.4); }
+    .od3 { top:50%; left:-14px; transform:translateY(-50%); background:rgba(245,200,66,0.15); border:1px solid rgba(245,200,66,0.4); }
+    .od4 { top:50%; right:-14px; transform:translateY(-50%); background:rgba(58,123,213,0.15); border:1px solid rgba(126,200,255,0.4); }
+    @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+ 
+    /* title */
+    .main-title {
+      font-family: 'Noto Serif KR', serif; font-weight: 900;
+      font-size: clamp(1.9rem, 5.5vw, 3.5rem); line-height: 1.3; margin-bottom: 20px;
+      position: relative;
+      opacity: 0; animation: fadeUp 0.8s 0.4s ease forwards;
+    }
+    .t-env { color: var(--teal); }
+    .t-rob { color: var(--robot-glow); }
+    .t-ai  { color: var(--ai-glow); }
+    .t-wh  { color: var(--foam); }
+    .sweep {
+      position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+      animation: sweep 4s 1.6s ease-in-out infinite; pointer-events: none;
+    }
+    @keyframes sweep { 0%{left:-100%} 100%{left:200%} }
+ 
+    /* glitch */
+    .glitch { position: relative; display: inline; }
+    .glitch::before, .glitch::after {
+      content: attr(data-text); position: absolute; top: 0; left: 0;
+      width: 100%; overflow: hidden; font-family: inherit; font-size: inherit; font-weight: inherit;
+    }
+    .glitch::before { color: var(--teal); left: 2px; animation: g1 3.2s 1.2s steps(2) infinite; }
+    .glitch::after  { color: var(--robot-glow); left: -2px; animation: g2 3.7s 1.5s steps(2) infinite; }
+    @keyframes g1 { 0%,90%,100%{clip-path:inset(100% 0 0 0);opacity:0} 91%{clip-path:inset(30% 0 50% 0);opacity:0.55} 93%{clip-path:inset(60% 0 10% 0);opacity:0.35} }
+    @keyframes g2 { 0%,88%,100%{clip-path:inset(100% 0 0 0);opacity:0} 89%{clip-path:inset(10% 0 70% 0);opacity:0.5} 92%{clip-path:inset(50% 0 30% 0);opacity:0.3} }
+ 
+    .subtitle {
+      font-size: 0.93rem; color: var(--muted); line-height: 1.95; max-width: 460px; margin-bottom: 40px;
+      opacity: 0; animation: fadeUp 0.8s 0.55s ease forwards;
+    }
+ 
+    /* welcome box */
+    .welcome-box {
+      width: 100%;
+      background: rgba(0,201,184,0.04);
+      border: 1px solid rgba(0,201,184,0.15);
+      border-radius: 14px;
+      padding: 20px 28px;
+      margin-bottom: 36px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.85;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      opacity: 0; animation: fadeUp 0.8s 0.65s ease forwards;
+    }
+    .welcome-box::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(to bottom, var(--teal), var(--robot-glow));
+    }
+    .welcome-box .wb-title {
+      font-family: 'Noto Serif KR', serif; font-size: 0.95rem; font-weight: 700;
+      color: var(--foam); margin-bottom: 8px;
+    }
+ 
+    /* domain pills */
+    .domains {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 44px;
+      opacity: 0; animation: fadeUp 0.8s 0.75s ease forwards;
+    }
+    .d-pill {
+      padding: 7px 18px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+      display: flex; align-items: center; gap: 6px; transition: transform 0.25s;
+    }
+    .d-pill:hover { transform: translateY(-3px); }
+    .dp1 { background:rgba(0,201,184,0.1); border:1px solid rgba(0,201,184,0.35); color:var(--teal); }
+    .dp2 { background:rgba(78,205,196,0.07); border:1px solid rgba(78,205,196,0.25); color:#4ecdc4; }
+    .dp3 { background:rgba(155,47,212,0.1); border:1px solid rgba(212,160,255,0.3); color:var(--robot-glow); }
+    .dp4 { background:rgba(245,200,66,0.08); border:1px solid rgba(245,200,66,0.3); color:var(--gold); }
+    .dp5 { background:rgba(58,123,213,0.1); border:1px solid rgba(126,200,255,0.3); color:var(--ai-glow); }
+ 
+    .h-divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,201,184,0.25), rgba(155,47,212,0.2), transparent);
+      margin-bottom: 28px;
+      opacity: 0; animation: fadeIn 1s 0.9s ease forwards;
+    }
+ 
+    .meta-row {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      gap: 16px; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp 0.7s 1.05s ease forwards;
+    }
+    .meta-left { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .meta-name { font-family: 'Noto Serif KR', serif; font-size: 1.05rem; font-weight: 700; color: var(--foam); }
+    .meta-sub  { font-family: 'Space Mono', monospace; font-size: 0.62rem; letter-spacing: 2px; color: var(--muted); }
+    .meta-right { display: flex; gap: 8px; flex-wrap: wrap; }
+    .meta-badge {
+      padding: 4px 12px; border-radius: 6px;
+      font-family: 'Space Mono', monospace; font-size: 0.62rem; letter-spacing: 1.5px; border: 1px solid;
+    }
+    .mb1 { background:rgba(0,201,184,0.07); border-color:rgba(0,201,184,0.3); color:var(--teal); }
+    .mb2 { background:rgba(58,123,213,0.07); border-color:rgba(58,123,213,0.3); color:var(--ai-glow); }
+ 
+    @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  </style>
+</head>
+<body>
+ 
+<canvas id="bg"></canvas>
+<div class="grid-lines"></div>
+<div class="scanline"></div>
+<div class="vignette"></div>
+<div class="corner corner-tl"></div>
+<div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div>
+<div class="corner corner-br"></div>
+ 
+<div class="cover">
+ 
+  <div class="top-bar">
+    <div class="bar-line"></div>
+    <span class="bar-label">AI DIGEST SW CAMP · 2026 · 중학교 2학년</span>
+    <div class="bar-line"></div>
+  </div>
+ 
+  <div class="orbit-wrap">
+    <div class="orbit-ring or1">
+      <div class="orbit-dot od1">🌊</div>
+      <div class="orbit-dot od2">🤖</div>
+    </div>
+    <div class="orbit-ring or2">
+      <div class="orbit-dot od3">⚙️</div>
+      <div class="orbit-dot od4">💡</div>
+    </div>
+    <div class="orbit-core">🌍</div>
+  </div>
+ 
+  <h1 class="main-title">
+    <span class="glitch t-env" data-text="지구를 지키는 눈">지구를 지키는 눈</span><span class="t-wh">,</span><br/>
+    <span class="t-rob">변화를 만드는 손</span><span class="t-wh">,</span><br/>
+    <span class="t-ai">AI의 양심</span>
+    <div class="sweep"></div>
+  </h1>
+ 
+  <p class="subtitle">
+    환경오염을 탐구하고, 해양생물을 연구하고,<br/>
+    직접 AI 로봇을 만든 한 중학생의<br/>
+    5가지 도메인 포트폴리오
+  </p>
+ 
+  <div class="welcome-box">
+    <div class="wb-title">👋 포트폴리오에 오신 것을 환영합니다</div>
+    이 포트폴리오는 환경 문제, 해양생물, 로봇 제작, 환경 발명품, AI 윤리 — 다섯 가지 도메인이
+    하나의 목표로 교차합니다. 기후위기를 탐구하는 눈, 직접 AI를 학습시켜 쓰레기 분류 로봇을 만든 손,
+    그리고 "AI가 잘못 판단하면 누가 책임지는가"를 고민하는 양심이 담겨 있습니다.
+  </div>
+ 
+  <div class="domains">
+    <span class="d-pill dp1">🌡️ 환경 &amp; 기후위기</span>
+    <span class="d-pill dp2">🐠 해양생물 탐구</span>
+    <span class="d-pill dp3">🤖 로봇 &amp; 기계 제작</span>
+    <span class="d-pill dp4">⚙️ 환경 발명품</span>
+    <span class="d-pill dp5">💡 AI 윤리</span>
+  </div>
+ 
+  <div class="h-divider"></div>
+ 
+  <div class="meta-row">
+    <div class="meta-left">
+      <div class="meta-name">나의 도메인 포트폴리오</div>
+      <div class="meta-sub">MY DOMAIN PORTFOLIO · 2026</div>
+    </div>
+    <div class="meta-right">
+      <span class="meta-badge mb1">5 DOMAINS</span>
+      <span class="meta-badge mb2">AI + ENVIRONMENT</span>
+    </div>
+  </div>
+ 
+</div>
+ 
+<script>
+  const canvas = document.getElementById('bg');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  const COLORS = ['#00c9b8','#3a7bd5','#d4a0ff','#f5c842'];
+ 
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+ 
+  class P {
+    constructor(init) {
+      this.x = Math.random() * (typeof W !== 'undefined' ? W : 800);
+      this.y = init ? Math.random() * (typeof H !== 'undefined' ? H : 600) : (typeof H !== 'undefined' ? H : 600) + 10;
+      this.r = Math.random() * 1.4 + 0.3;
+      this.speed = Math.random() * 0.5 + 0.2;
+      this.op = Math.random() * 0.5 + 0.15;
+      this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.drift = (Math.random() - 0.5) * 0.3;
+    }
+    update() {
+      this.y -= this.speed; this.x += this.drift;
+      if (this.y < -10) { this.y = H + 10; this.x = Math.random() * W; }
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.color + Math.floor(this.op * 255).toString(16).padStart(2,'0');
+      ctx.fill();
+    }
+  }
+ 
+  const particles = Array.from({length: 120}, (_, i) => new P(true));
+ 
+  /* ── FISH ── */
+  const FISH_TYPES = [
+    { body: '#00c9b8', fin: '#00a090', belly: '#b2fff8', eye: '#fff', size: 1.0 },   // teal fish
+    { body: '#7ec8ff', fin: '#3a7bd5', belly: '#e0f4ff', eye: '#fff', size: 0.75 },  // blue fish
+    { body: '#d4a0ff', fin: '#9b2fd4', belly: '#f5e6ff', eye: '#fff', size: 0.85 },  // purple fish
+    { body: '#f5c842', fin: '#d4a010', belly: '#fffbe0', eye: '#fff', size: 0.65 },  // gold fish
+    { body: '#4ecdc4', fin: '#009990', belly: '#d0fff8', eye: '#fff', size: 0.55 },  // small teal
+  ];
+ 
+  class Fish {
+    constructor() { this.reset(true); }
+    reset(init) {
+      const type = FISH_TYPES[Math.floor(Math.random() * FISH_TYPES.length)];
+      Object.assign(this, type);
+      this.baseSize = 18 + Math.random() * 16;
+      this.sz = this.baseSize * this.size;
+      // direction: 1 = right, -1 = left
+      this.dir = Math.random() > 0.5 ? 1 : -1;
+      this.x = init ? Math.random() * (W || 800)
+                     : (this.dir === 1 ? -this.sz * 3 : (W || 800) + this.sz * 3);
+      this.y = (H || 600) * (0.05 + Math.random() * 0.9);
+      this.speed = (0.4 + Math.random() * 0.7) * this.dir;
+      this.wobble = Math.random() * Math.PI * 2;
+      this.wobbleSpeed = 0.03 + Math.random() * 0.03;
+      this.wobbleAmp = 1.2 + Math.random() * 1.8;
+      this.tailPhase = Math.random() * Math.PI * 2;
+      this.opacity = 0.5 + Math.random() * 0.45;
+    }
+    update() {
+      this.x += this.speed;
+      this.wobble += this.wobbleSpeed;
+      this.tailPhase += 0.12;
+      this.y += Math.sin(this.wobble) * this.wobbleAmp * 0.18;
+      // respawn from other side
+      if (this.dir === 1 && this.x > (W || 800) + this.sz * 4) this.reset(false);
+      if (this.dir === -1 && this.x < -this.sz * 4) this.reset(false);
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.opacity;
+      ctx.translate(this.x, this.y);
+      if (this.dir === -1) ctx.scale(-1, 1);
+ 
+      const s = this.sz;
+      const tailSwing = Math.sin(this.tailPhase) * 0.28;
+ 
+      // TAIL
+      ctx.save();
+      ctx.rotate(tailSwing);
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.55, 0);
+      ctx.lineTo(-s * 1.35, -s * 0.55);
+      ctx.lineTo(-s * 1.45, 0);
+      ctx.lineTo(-s * 1.35, s * 0.55);
+      ctx.closePath();
+      ctx.fillStyle = this.fin;
+      ctx.fill();
+      ctx.restore();
+ 
+      // BODY
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.85, s * 0.45, 0, 0, Math.PI * 2);
+      ctx.fillStyle = this.body;
+      ctx.fill();
+ 
+      // BELLY highlight
+      ctx.beginPath();
+      ctx.ellipse(s * 0.1, s * 0.1, s * 0.5, s * 0.22, 0.3, 0, Math.PI * 2);
+      ctx.fillStyle = this.belly;
+      ctx.globalAlpha = this.opacity * 0.35;
+      ctx.fill();
+      ctx.globalAlpha = this.opacity;
+ 
+      // DORSAL FIN
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.1, -s * 0.44);
+      ctx.quadraticCurveTo(s * 0.2, -s * 0.8, s * 0.5, -s * 0.44);
+      ctx.lineTo(s * 0.3, -s * 0.44);
+      ctx.closePath();
+      ctx.fillStyle = this.fin;
+      ctx.fill();
+ 
+      // PECTORAL FIN
+      ctx.beginPath();
+      ctx.ellipse(s * 0.1, s * 0.3, s * 0.28, s * 0.13, 0.6, 0, Math.PI * 2);
+      ctx.fillStyle = this.fin;
+      ctx.globalAlpha = this.opacity * 0.7;
+      ctx.fill();
+      ctx.globalAlpha = this.opacity;
+ 
+      // EYE
+      ctx.beginPath();
+      ctx.arc(s * 0.52, -s * 0.1, s * 0.13, 0, Math.PI * 2);
+      ctx.fillStyle = '#001a22';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(s * 0.54, -s * 0.12, s * 0.05, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+ 
+      // SCALES (subtle lines)
+      ctx.globalAlpha = this.opacity * 0.18;
+      ctx.strokeStyle = this.fin;
+      ctx.lineWidth = 0.7;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.arc(-s * 0.1 + i * s * 0.28, 0, s * 0.28, -Math.PI * 0.55, Math.PI * 0.55);
+        ctx.stroke();
+      }
+ 
+      ctx.restore();
+    }
+  }
+ 
+  const fishes = Array.from({length: 14}, () => new Fish());
+ 
+  function drawBg() {
+    const t = performance.now() / 8000;
+    const gx = W * (0.5 + 0.15 * Math.sin(t));
+    const gy = H * (0.5 + 0.1 * Math.cos(t * 0.7));
+    const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(W, H) * 0.9);
+    grad.addColorStop(0, '#0d3040'); grad.addColorStop(0.4, '#071828'); grad.addColorStop(1, '#030f18');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+ 
+    const g2 = ctx.createRadialGradient(W*0.5, H*0.85, 0, W*0.5, H*0.85, W*0.5);
+    g2.addColorStop(0, 'rgba(0,201,184,0.07)'); g2.addColorStop(1, 'transparent');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+ 
+    const g3 = ctx.createRadialGradient(W*0.15, H*0.2, 0, W*0.15, H*0.2, W*0.35);
+    g3.addColorStop(0, 'rgba(155,47,212,0.06)'); g3.addColorStop(1, 'transparent');
+    ctx.fillStyle = g3; ctx.fillRect(0, 0, W, H);
+  }
+ 
+  function frame() {
+    drawBg();
+    particles.forEach(p => { p.update(); p.draw(); });
+    fishes.forEach(f => { f.update(); f.draw(); });
+    requestAnimationFrame(frame);
+  }
+  frame();
+</script>
+</body>
+</html>
+ 
